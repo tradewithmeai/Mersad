@@ -70,6 +70,17 @@ check("viewer page ships a canvas and polls /graph",
       and "pollDelay" in VIEWER_HTML and "document.hidden" in VIEWER_HTML)
 check("viewer groups entities under a per-project hub",
       "rebuildProjectHubs" in VIEWER_HTML and "kind:'project'" in VIEWER_HTML)
+# Regression: a namespace named 'constructor' / '__proto__' / 'toString' must
+# not resolve to an inherited property and crash hub rebuilding — the
+# membership map must be prototype-safe (Object.create(null)), not a plain {}.
+check("project membership map is prototype-safe (constructor:/__proto__:/toString: can't wedge it)",
+      "const members = Object.create(null)" in VIEWER_HTML
+      and "const members = {}" not in VIEWER_HTML)
+# Regression: selecting a project hub must clear any story panel left open from
+# a previously-selected node (not leave unrelated facts showing beside the hub).
+check("selecting a project hub hides the open story panel",
+      "if(n && n.kind==='project'){ document.getElementById('panel')"
+      ".classList.add('hidden'); return; }" in VIEWER_HTML)
 
 print()
 if failures:

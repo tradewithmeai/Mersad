@@ -271,15 +271,10 @@ async function selectNode(id){
   selected = id;
   if(details[id]){ showStory(id); return; }
   const n = nodes.get(id);
-  // A project hub is a client-side grouping label, not a stored record:
-  // select it (so it rings) but don't fetch a node story that doesn't exist.
-  if(n && n.kind==='project'){
-    // a grouping label, not a stored record: ring it, and clear any story
-    // panel left open from a previously-selected node rather than leaving
-    // an unrelated record's facts showing beside the hub.
-    document.getElementById('panel').classList.add('hidden');
-    return;
-  }
+  // A project hub is a grouping label, not a stored record: ring it (via the
+  // `selected = id` set above) and clear any story panel left open from a
+  // previously-selected node; don't fetch a node story that doesn't exist.
+  if(n && n.kind==='project'){ document.getElementById('panel').classList.add('hidden'); return; }
   if(n && n.kind==='value'){
     const d = valueDetail(id);
     if(d){ details[id]=d; showStory(id); }

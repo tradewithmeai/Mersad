@@ -9,7 +9,7 @@ import os
 import tempfile
 
 from mirsad.core import Mirsad
-from mirsad.viewer import VIEWER_HTML
+from mirsad.viewer import VIEWER_HTML, VIEWER_HTML_EN
 
 failures = []
 
@@ -68,6 +68,14 @@ check("stats counts nodes and edges",
 check("viewer page ships a canvas and polls /graph",
       "<canvas" in VIEWER_HTML and "/graph?v=" in VIEWER_HTML
       and "pollDelay" in VIEWER_HTML and "document.hidden" in VIEWER_HTML)
+# Regression: the language toggle must preserve the existing query string
+# (e.g. ?token=...) and only flip `lang`, not replace the whole query — a bare
+# ?lang= href drops the token and 401s a token-protected viewer on switch.
+for _html in (VIEWER_HTML, VIEWER_HTML_EN):
+    check("language toggle preserves the query string (token) on lang switch",
+          'class="langtoggle"' in _html
+          and "p.set('lang', target)" in _html
+          and "t.setAttribute('href', '?' + p.toString())" in _html)
 
 print()
 if failures:
